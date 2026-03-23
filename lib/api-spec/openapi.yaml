@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Api
   version: 0.1.0
-  description: ResumeIQ API specification
+  description: CVision AI API specification
 servers:
   - url: /api
     description: Base API path
@@ -30,14 +30,14 @@ paths:
       operationId: analyzeResume
       tags: [resume]
       summary: Analyze a resume
-      description: Accepts a PDF resume, job role, and email, returns AI analysis
+      description: Accepts a PDF resume and optional job role, returns AI analysis
       requestBody:
         required: true
         content:
           multipart/form-data:
             schema:
               type: object
-              required: [file, email]
+              required: [file]
               properties:
                 file:
                   type: string
@@ -46,10 +46,6 @@ paths:
                 role:
                   type: string
                   description: Target job role for evaluation
-                email:
-                  type: string
-                  format: email
-                  description: User email for report delivery
       responses:
         "200":
           description: Analysis result
@@ -89,7 +85,6 @@ components:
         - ats_feedback
         - keyword_recommendations
         - final_recommendation
-        - email_sent
       properties:
         score:
           type: integer
@@ -116,10 +111,6 @@ components:
           items:
             type: string
         final_recommendation:
-          type: string
-        email_sent:
-          type: boolean
-        email_error:
           type: string
     ErrorResponse:
       type: object

@@ -5,7 +5,6 @@ import fs from "fs";
 import { fileURLToPath } from "url";
 import { extractTextFromPdf } from "../services/pdfParser.js";
 import { analyzeResume } from "../services/aiAnalyzer.js";
-import { sendReportEmail } from "../services/emailSender.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const uploadsDir = path.resolve(__dirname, "../../uploads");
@@ -45,28 +44,12 @@ router.post("/analyze", upload.single("file"), async (req, res) => {
       return;
     }
 
-    const { role, email } = req.body as { role?: string; email?: string };
-
-    if (!email || !email.trim()) {
-      res.status(400).json({ error: "Email address is required." });
-      return;
-    }
+    const { role } = req.body as { role?: string };
 
     const resumeText = await extractTextFromPdf(filePath);
     const analysis = await analyzeResume(resumeText, role);
 
-    let emailSent = false;
-    let emailError: string | undefined;
-
-    try {
-      await sendReportEmail(email.trim(), analysis);
-      emailSent = true;
-    } catch (err) {
-      req.log.warn({ err }, "Email sending failed");
-      emailError = "Report email could not be sent. Your results are shown below.";
-    }
-
-    res.json({ ...analysis, email_sent: emailSent, ...(emailError ? { email_error: emailError } : {}) });
+    res.json(analysis);
   } catch (err) {
     req.log.error({ err }, "Resume analysis failed");
     const message = (err as Error).message || "Analysis failed. Please try again.";

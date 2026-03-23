@@ -3,8 +3,8 @@ import { useDropzone } from "react-dropzone";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   UploadCloud, FileText, CheckCircle2, AlertTriangle, 
-  ChevronDown, Mail, Briefcase, Zap, Star, ShieldCheck,
-  RefreshCw, XCircle, FileWarning
+  ChevronDown, Briefcase, Zap, Star, ShieldCheck,
+  RefreshCw, FileWarning
 } from "lucide-react";
 import { useAnalyzeResume, type AnalysisResult } from "@/hooks/use-analyze";
 import { CircularProgress } from "@/components/CircularProgress";
@@ -34,7 +34,6 @@ export default function Home() {
   const [file, setFile] = useState<File | null>(null);
   const [role, setRole] = useState<string>("");
   const [customRole, setCustomRole] = useState<string>("");
-  const [email, setEmail] = useState<string>("");
   
   const [status, setStatus] = useState<'idle' | 'analyzing' | 'success' | 'error'>('idle');
   const [loadingMsgIndex, setLoadingMsgIndex] = useState(0);
@@ -67,7 +66,7 @@ export default function Home() {
   }, [status]);
 
   const handleAnalyze = async () => {
-    if (!file || !email) return;
+    if (!file) return;
 
     setStatus('analyzing');
     setLoadingMsgIndex(0);
@@ -75,8 +74,7 @@ export default function Home() {
 
     const formData = new FormData();
     formData.append("file", file);
-    formData.append("email", email);
-    
+
     const finalRole = role === "Other" ? customRole : role;
     if (finalRole && finalRole.trim() !== "") {
       formData.append("role", finalRole);
@@ -98,7 +96,6 @@ export default function Home() {
     setFile(null);
     setRole("");
     setCustomRole("");
-    setEmail("");
     analyzeMutation.reset();
   };
 
@@ -226,26 +223,10 @@ export default function Home() {
                   )}
                 </AnimatePresence>
 
-                {/* Email Input */}
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-white flex items-center gap-2">
-                    <Mail className="w-4 h-4 text-primary" />
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    placeholder="you@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3.5 text-white placeholder-white/30 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
-                  />
-                </div>
-
                 {/* Submit Button */}
                 <button
                   onClick={handleAnalyze}
-                  disabled={!file || !email}
+                  disabled={!file}
                   className="w-full relative group overflow-hidden bg-white text-black font-bold text-lg rounded-xl px-4 py-4 disabled:opacity-50 disabled:cursor-not-allowed hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
                 >
                   <div className="absolute inset-0 bg-gradient-to-r from-primary via-fuchsia-500 to-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -321,23 +302,15 @@ export default function Home() {
 
                 <GlassCard className="lg:col-span-2 flex flex-col justify-center">
                   <h2 className="text-3xl font-display font-bold text-white mb-2">Analysis Complete</h2>
-                  <div className="flex flex-wrap items-center gap-3 mb-6">
+                  <div className="flex flex-wrap items-center gap-3 mb-4">
                     <span className="px-3 py-1 bg-white/10 border border-white/20 rounded-full text-sm font-medium text-white/80">
                       Evaluated for: <span className="text-primary font-bold ml-1">{analyzeMutation.data.role_evaluated_for || "General Fit"}</span>
                     </span>
                   </div>
-                  
-                  {analyzeMutation.data.email_sent ? (
-                    <div className="flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/20 px-4 py-3 rounded-xl">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-                      <p className="text-emerald-100 text-sm">Full report has been emailed to <span className="font-semibold text-white">{email}</span></p>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-3 bg-destructive/10 border border-destructive/20 px-4 py-3 rounded-xl">
-                      <XCircle className="w-5 h-5 text-destructive shrink-0" />
-                      <p className="text-red-200 text-sm">Could not send email report. {analyzeMutation.data.email_error}</p>
-                    </div>
-                  )}
+                  <div className="flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/20 px-4 py-3 rounded-xl">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                    <p className="text-emerald-100 text-sm">Your full analysis is ready — scroll down to review every section.</p>
+                  </div>
                 </GlassCard>
               </div>
 
