@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: ResumeIQ API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: resume
+    description: Resume analysis operations
 paths:
   /healthz:
     get:
@@ -24,6 +25,50 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /analyze:
+    post:
+      operationId: analyzeResume
+      tags: [resume]
+      summary: Analyze a resume
+      description: Accepts a PDF resume, job role, and email, returns AI analysis
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, email]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF resume file
+                role:
+                  type: string
+                  description: Target job role for evaluation
+                email:
+                  type: string
+                  format: email
+                  description: User email for report delivery
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +78,53 @@ components:
           type: string
       required:
         - status
-
+    AnalysisResult:
+      type: object
+      required:
+        - score
+        - role_evaluated_for
+        - strengths
+        - missing_skills
+        - improvement_suggestions
+        - ats_feedback
+        - keyword_recommendations
+        - final_recommendation
+        - email_sent
+      properties:
+        score:
+          type: integer
+          minimum: 0
+          maximum: 100
+        role_evaluated_for:
+          type: string
+        strengths:
+          type: array
+          items:
+            type: string
+        missing_skills:
+          type: array
+          items:
+            type: string
+        improvement_suggestions:
+          type: array
+          items:
+            type: string
+        ats_feedback:
+          type: string
+        keyword_recommendations:
+          type: array
+          items:
+            type: string
+        final_recommendation:
+          type: string
+        email_sent:
+          type: boolean
+        email_error:
+          type: string
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string

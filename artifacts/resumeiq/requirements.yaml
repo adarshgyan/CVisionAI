@@ -1,0 +1,14 @@
+packages:
+  "framer-motion": "For page transitions, loading states, and futuristic animated score rings"
+  "react-dropzone": "For the drag-and-drop PDF file upload area"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility to resolve conflicting Tailwind CSS classes"
+
+images:
+  - path: "artifacts/resumeiq/public/images/hero-bg.png"
+    description: "Dark, moody, abstract gradient mesh background in deep black, vivid purple, and dark indigo with subtle light leaks and glassmorphism textures, 8k resolution, futuristic premium aesthetic"
+    aspect_ratio: "16:9"
+
+notes:
+  - "The app uses a dark glassmorphism theme natively without a light mode toggle."
+  - "Using pure fetch inside a TanStack useMutation for the multipart/form-data upload to /api/analyze as requested."
