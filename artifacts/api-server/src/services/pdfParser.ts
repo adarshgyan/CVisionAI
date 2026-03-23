@@ -1,15 +1,16 @@
 import { createRequire } from "module";
-import fs from "fs";
 
 const require = createRequire(import.meta.url);
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const pdfParse = require("pdf-parse");
+const { PDFParse } = require("pdf-parse");
 
 export async function extractTextFromPdf(filePath: string): Promise<string> {
-  const dataBuffer = fs.readFileSync(filePath);
-  const data = await pdfParse(dataBuffer);
-  if (!data.text || data.text.trim().length === 0) {
-    throw new Error("Could not extract text from the PDF. The file may be scanned or image-based.");
+  const parser = new PDFParse({ url: filePath });
+  const result = await parser.getText();
+  const text = result?.text ?? "";
+  if (!text || text.trim().length === 0) {
+    throw new Error(
+      "Could not extract text from the PDF. The file may be scanned or image-based.",
+    );
   }
-  return data.text.trim();
+  return text.trim();
 }
