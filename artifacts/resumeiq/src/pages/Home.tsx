@@ -132,10 +132,10 @@ export default function Home() {
                   <Zap className="w-8 h-8 text-primary" />
                 </div>
                 <h1 className="text-5xl md:text-7xl font-extrabold text-white tracking-tight">
-                  Resume<span className="text-gradient">IQ</span>
+                  CVision<span className="text-gradient"> AI</span>
                 </h1>
                 <p className="text-lg md:text-xl text-muted-foreground max-w-xl mx-auto">
-                  AI-Powered Resume Intelligence. Upload your PDF and let our advanced models uncover your true potential.
+                  AI-powered resume intelligence. Upload your PDF and get structured, LLM-driven feedback aligned with real hiring signals.
                 </p>
               </div>
 
