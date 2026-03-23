@@ -43,7 +43,7 @@ Be specific to the role "${roleContext}". Provide at least 3 strengths, 3 missin
 RESUME TEXT:
 ${resumeText}`;
 
-  const model = genAI.getGenerativeModel({ model: "gemini-1.5-pro" });
+  const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
   let responseText: string;
   try {
